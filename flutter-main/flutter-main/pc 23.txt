@@ -1,0 +1,613 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Customizable App',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+        useMaterial3: true,
+      ),
+      initialRoute: AppRoutes.home,
+      onGenerateRoute: AppRoutes.generateRoute,
+    );
+  }
+}
+
+// Dedicated Routing Class
+class AppRoutes {
+  static const String home = '/';
+  static const String about = '/about';
+
+  static Route<dynamic> generateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      case home:
+        return MaterialPageRoute(builder: (_) => const HomeScreen());
+      case about:
+        final AboutArguments? args = settings.arguments as AboutArguments?;
+        return MaterialPageRoute(
+          builder: (_) => AboutScreen(
+            backgroundColor: args?.backgroundColor ?? Colors.white,
+            appBarColor: args?.appBarColor ?? Colors.blue,
+          ),
+        );
+      default:
+        return MaterialPageRoute(
+          builder: (_) => Scaffold(
+            body: Center(
+              child: Text('No route defined for ${settings.name}'),
+            ),
+          ),
+        );
+    }
+  }
+}
+
+// Arguments class for passing data to About screen
+class AboutArguments {
+  final Color backgroundColor;
+  final Color appBarColor;
+
+  AboutArguments({
+    required this.backgroundColor,
+    required this.appBarColor,
+  });
+}
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  Color _selectedBackgroundColor = Colors.white;
+  Color _selectedAppBarColor = Colors.blue;
+
+  final List<Color> _backgroundColorOptions = [
+    Colors.white,
+    Colors.blue.shade50,
+    Colors.green.shade50,
+    Colors.orange.shade50,
+    Colors.purple.shade50,
+    Colors.red.shade50,
+    Colors.teal.shade50,
+    Colors.yellow.shade50,
+    Colors.grey.shade200,
+    Colors.brown.shade50,
+  ];
+
+  final List<Color> _appBarColorOptions = [
+    Colors.blue,
+    Colors.green,
+    Colors.orange,
+    Colors.purple,
+    Colors.red,
+    Colors.teal,
+    Colors.indigo,
+    Colors.brown,
+    Colors.pink,
+    Colors.cyan,
+  ];
+
+  void _navigateToAboutScreen() {
+    Navigator.pushNamed(
+      context,
+      AppRoutes.about,
+      arguments: AboutArguments(
+        backgroundColor: _selectedBackgroundColor,
+        appBarColor: _selectedAppBarColor,
+      ),
+    );
+  }
+
+  String _getColorName(Color color) {
+    if (color == Colors.white) return 'White';
+    if (color == Colors.blue.shade50) return 'Light Blue';
+    if (color == Colors.green.shade50) return 'Light Green';
+    if (color == Colors.orange.shade50) return 'Light Orange';
+    if (color == Colors.purple.shade50) return 'Light Purple';
+    if (color == Colors.red.shade50) return 'Light Red';
+    if (color == Colors.teal.shade50) return 'Light Teal';
+    if (color == Colors.yellow.shade50) return 'Light Yellow';
+    if (color == Colors.grey.shade200) return 'Light Grey';
+    if (color == Colors.brown.shade50) return 'Light Brown';
+    if (color == Colors.blue) return 'Blue';
+    if (color == Colors.green) return 'Green';
+    if (color == Colors.orange) return 'Orange';
+    if (color == Colors.purple) return 'Purple';
+    if (color == Colors.red) return 'Red';
+    if (color == Colors.teal) return 'Teal';
+    if (color == Colors.indigo) return 'Indigo';
+    if (color == Colors.brown) return 'Brown';
+    if (color == Colors.pink) return 'Pink';
+    if (color == Colors.cyan) return 'Cyan';
+    return 'Custom Color';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Home Screen'),
+        backgroundColor: Colors.blue,
+        elevation: 4,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header
+            const Center(
+              child: Text(
+                'Customize About Screen',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            const Center(
+              child: Text(
+                'Choose colors for the About screen',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.grey,
+                ),
+              ),
+            ),
+            const SizedBox(height: 40),
+
+            // Background Color Selection
+            _buildColorSelectionSection(
+              title: 'Background Color',
+              subtitle: 'Select the background color for About screen',
+              currentColor: _selectedBackgroundColor,
+              colorOptions: _backgroundColorOptions,
+              onColorSelected: (color) {
+                setState(() {
+                  _selectedBackgroundColor = color;
+                });
+              },
+            ),
+
+            const SizedBox(height: 40),
+
+            // AppBar Color Selection
+            _buildColorSelectionSection(
+              title: 'AppBar Color',
+              subtitle: 'Select the AppBar color for About screen',
+              currentColor: _selectedAppBarColor,
+              colorOptions: _appBarColorOptions,
+              onColorSelected: (color) {
+                setState(() {
+                  _selectedAppBarColor = color;
+                });
+              },
+            ),
+
+            const SizedBox(height: 40),
+
+            // Preview Section
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade50,
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Column(
+                children: [
+                  const Text(
+                    'Preview',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  const Text(
+                    'This is how your About screen will look:',
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                  const SizedBox(height: 20),
+                  // Preview mockup
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Column(
+                        children: [
+                          // AppBar preview
+                          Container(
+                            height: 60,
+                            color: _selectedAppBarColor,
+                            child: const Center(
+                              child: Text(
+                                'About Screen',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                          // Content preview
+                          Container(
+                            height: 120,
+                            color: _selectedBackgroundColor,
+                            child: const Center(
+                              child: Text(
+                                'Content Area',
+                                style: TextStyle(fontSize: 16),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _buildColorInfo('AppBar:', _selectedAppBarColor),
+                      _buildColorInfo('Background:', _selectedBackgroundColor),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 40),
+
+            // Navigation Button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _navigateToAboutScreen,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Open About Screen with Selected Colors',
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildColorSelectionSection({
+    required String title,
+    required String subtitle,
+    required Color currentColor,
+    required List<Color> colorOptions,
+    required Function(Color) onColorSelected,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          subtitle,
+          style: TextStyle(
+            fontSize: 14,
+            color: Colors.grey[600],
+          ),
+        ),
+        const SizedBox(height: 15),
+        Text(
+          'Selected: ${_getColorName(currentColor)}',
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 15),
+        SizedBox(
+          height: 70,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: colorOptions.length,
+            itemBuilder: (context, index) {
+              final color = colorOptions[index];
+              final isSelected = currentColor == color;
+              return GestureDetector(
+                onTap: () => onColorSelected(color),
+                child: Container(
+                  width: 60,
+                  height: 60,
+                  margin: const EdgeInsets.only(right: 12),
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: isSelected ? Colors.black : Colors.grey.shade400,
+                      width: isSelected ? 3 : 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: isSelected
+                      ? const Icon(Icons.check, color: Colors.black, size: 24)
+                      : null,
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildColorInfo(String label, Color color) {
+    return Column(
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 14, color: Colors.grey),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          _getColorName(color),
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class AboutScreen extends StatelessWidget {
+  final Color backgroundColor;
+  final Color appBarColor;
+
+  const AboutScreen({
+    super.key,
+    required this.backgroundColor,
+    required this.appBarColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      appBar: AppBar(
+        title: const Text('About Screen'),
+        backgroundColor: appBarColor,
+        elevation: 4,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Welcome Section
+            Card(
+              elevation: 6,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Welcome to About Screen',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'This screen demonstrates dynamic color customization '
+                      'passed from the Home screen using Flutter routing system.',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.grey[700],
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 30),
+
+            // Features Section
+            const Text(
+              'Features Demonstrated:',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 15),
+            Expanded(
+              child: ListView(
+                children: [
+                  _buildFeatureItem(
+                    'Dedicated Routing Class',
+                    'Custom AppRoutes class handles all navigation logic',
+                  ),
+                  _buildFeatureItem(
+                    'Route Arguments',
+                    'AboutArguments class passes color data between screens',
+                  ),
+                  _buildFeatureItem(
+                    'Dynamic Theming',
+                    'Colors are set dynamically from Home screen',
+                  ),
+                  _buildFeatureItem(
+                    'State Management',
+                    'Color state is maintained and passed efficiently',
+                  ),
+                  _buildFeatureItem(
+                    'Professional UI',
+                    'Clean, modern interface with proper user feedback',
+                  ),
+                ],
+              ),
+            ),
+
+            // Current Colors Info
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Column(
+                children: [
+                  const Text(
+                    'Current Colors',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _buildColorDisplay('AppBar Color', appBarColor),
+                      _buildColorDisplay('Background Color', backgroundColor),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // Back Button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: appBarColor,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Back to Home Screen',
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFeatureItem(String title, String description) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      elevation: 2,
+      child: ListTile(
+        leading: Icon(Icons.check_circle, color: appBarColor),
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(description),
+      ),
+    );
+  }
+
+  Widget _buildColorDisplay(String label, Color color) {
+    return Column(
+      children: [
+        Container(
+          width: 50,
+          height: 50,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.grey.shade400),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+}

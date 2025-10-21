@@ -1,0 +1,233 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  Color _textColor = Colors.black;
+  int _colorIndex = 0;
+
+  // List of colors to cycle through
+  final List<Color> _colorPalette = [
+    Colors.black,
+    Colors.blue,
+    Colors.red,
+    Colors.green,
+    Colors.purple,
+    Colors.orange,
+    Colors.teal,
+    Colors.pink,
+  ];
+
+  void _changeTextColor() {
+    setState(() {
+      _colorIndex = (_colorIndex + 1) % _colorPalette.length;
+      _textColor = _colorPalette[_colorIndex];
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Dynamic Text Color App',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text('Dynamic Text Color'),
+          backgroundColor: Colors.blue,
+        ),
+        body: ColorProvider(
+          textColor: _textColor,
+          child: const HomeScreen(),
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: _changeTextColor,
+          tooltip: 'Change Text Color',
+          child: const Icon(Icons.color_lens),
+        ),
+      ),
+    );
+  }
+}
+
+// Using InheritedWidget to propagate color changes to all text widgets
+class ColorProvider extends InheritedWidget {
+  final Color textColor;
+
+  const ColorProvider({
+    super.key,
+    required this.textColor,
+    required super.child,
+  });
+
+  static ColorProvider of(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<ColorProvider>()!;
+  }
+
+  @override
+  bool updateShouldNotify(ColorProvider oldWidget) {
+    return textColor != oldWidget.textColor;
+  }
+}
+
+// Custom text widget that uses the global color
+class GlobalText extends StatelessWidget {
+  final String text;
+  final double? fontSize;
+  final FontWeight? fontWeight;
+  final TextAlign? textAlign;
+
+  const GlobalText({
+    super.key,
+    required this.text,
+    this.fontSize,
+    this.fontWeight,
+    this.textAlign,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorProvider = ColorProvider.of(context);
+    return Text(
+      text,
+      style: TextStyle(
+        color: colorProvider.textColor,
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+      ),
+      textAlign: textAlign,
+    );
+  }
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Section
+          const GlobalText(
+            text: 'Welcome to Dynamic Text App',
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 20),
+          
+          // Instructions
+          const GlobalText(
+            text: 'Tap the floating button to change all text colors!',
+            fontSize: 16,
+            fontWeight: FontWeight.normal,
+          ),
+          const SizedBox(height: 30),
+          
+          // Sample Content Section
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16.0),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey),
+              borderRadius: BorderRadius.circular(8.0),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GlobalText(
+                  text: 'Sample Content Section',
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+                SizedBox(height: 10),
+                GlobalText(
+                  text: 'This is some sample text that will change color along with all other text in the app.',
+                  fontSize: 14,
+                ),
+                SizedBox(height: 10),
+                GlobalText(
+                  text: 'Features:',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+                GlobalText(
+                  text: '• All text changes color simultaneously',
+                  fontSize: 14,
+                ),
+                GlobalText(
+                  text: '• Multiple color options',
+                  fontSize: 14,
+                ),
+                GlobalText(
+                  text: '• Easy to extend',
+                  fontSize: 14,
+                ),
+              ],
+            ),
+          ),
+          
+          const SizedBox(height: 30),
+          
+          // User Info Section
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16.0),
+            decoration: BoxDecoration(
+              color: Colors.grey[100],
+              borderRadius: BorderRadius.circular(8.0),
+            ),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GlobalText(
+                  text: 'User Information',
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+                SizedBox(height: 8),
+                GlobalText(
+                  text: 'Name: John Doe',
+                  fontSize: 14,
+                ),
+                GlobalText(
+                  text: 'Email: john.doe@example.com',
+                  fontSize: 14,
+                ),
+                GlobalText(
+                  text: 'Role: Flutter Developer',
+                  fontSize: 14,
+                ),
+              ],
+            ),
+          ),
+          
+          const SizedBox(height: 30),
+          
+          // Status Section
+          const Center(
+            child: GlobalText(
+              text: 'Current text color will change when you press the button!',
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
